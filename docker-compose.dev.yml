@@ -1,0 +1,64 @@
+services:
+  user-service:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - user_node_modules:/app/node_modules
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./apps/user-service/.env.local
+    environment:
+      DATABASE_URL: postgresql://chatterbox:chatterbox_dev@postgres:5432/userdb
+      REDIS_URL: redis://redis:6379
+    command: sh -c "npm install && npx turbo run dev --filter=@repo/user-service"
+    depends_on:
+      - postgres
+      - redis
+
+  msg-service:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - msg_node_modules:/app/node_modules
+    ports:
+      - "3002:3002"
+    env_file:
+      - ./apps/msg-service/.env.local
+    environment:
+      DATABASE_URL: postgresql://chatterbox:chatterbox_dev@postgres:5432/msgdb
+      REDIS_URL: redis://redis:6379
+    command: sh -c "npm install && npx turbo run dev --filter=@repo/msg-service"
+    depends_on:
+      - postgres
+      - redis
+
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - web_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npx turbo run dev --filter=@repo/web-vite"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: chatterbox
+      POSTGRES_PASSWORD: chatterbox_dev
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  user_node_modules:
+  msg_node_modules:
+  web_node_modules:

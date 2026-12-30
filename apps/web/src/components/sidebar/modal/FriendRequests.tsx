@@ -1,42 +1,43 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui//button';
-import { ReceivedFriendRequests } from '@/types';
-import { FriendRequestStatus } from '@prisma/client';
-import { respondToFriendRequest } from '@/actions/friend-action';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from "sonner"
 import LoadingSpinner from '@/components/ui/loading-spinner';
+import { api } from '@/api/client'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 interface Props {
-    receivedRequests: ReceivedFriendRequests[]
-    onUpdateReceivedRequests: (requests: ReceivedFriendRequests[]) => void
+    receivedRequests: any[]
 }
-export default function FriendRequests({ receivedRequests, onUpdateReceivedRequests }: Props) {
-    const [loading, setLoading] = useState(false);
+export default function FriendRequests({ receivedRequests }: Props) {
     const [newFriend, setNewFriend] = useState<string>('');
-    const { toast } = useToast()
-    const handleRequest = async (requestId: string, status: FriendRequestStatus) => {
-        if (status === FriendRequestStatus.ACCEPTED) {
-            setNewFriend(requestId)
-        } else {
-            const updatedReceivedRequests = receivedRequests.filter(
-                (request) => request.id !== requestId
-            );
-            onUpdateReceivedRequests(updatedReceivedRequests);
+    const queryClient = useQueryClient();
+
+    const requestMutation = useMutation({
+        mutationFn: async ({ requestId, status }: { requestId: string, status: 'ACCEPTED' | 'DECLINED' }) => {
+            const { data } = await api.patch(`/friends/requests/${requestId}`, { action: status });
+            if (!data.success) {
+                throw new Error(data.error || 'Failed to respond to request');
+            }
+            return { requestId, status };
+        },
+        onSuccess: ({ requestId, status }) => {
+            if (status === 'ACCEPTED') {
+                setNewFriend(requestId);
+            }
+            queryClient.invalidateQueries({ queryKey: ['friendRequests'] });
+            queryClient.invalidateQueries({ queryKey: ['friends'] });
+        },
+        onError: (error: any) => {
+            toast("Uh oh! Something went wrong.", {
+                description: error.response?.data?.error || error.message || 'Something went wrong.',
+            });
         }
-        try {
-            setLoading(true)
-            await respondToFriendRequest(requestId, status)
-        } catch (error) {
-            toast({
-                variant: "destructive",
-                title: "Uh oh! Something went wrong.",
-                description: error instanceof Error ? error.message : 'Something went wrong.',
-            })
-        } finally {
-            setLoading(false)
-        }
-    }
+    });
+
+    const handleRequest = (requestId: string, status: 'ACCEPTED' | 'DECLINED') => {
+        requestMutation.mutate({ requestId, status });
+    };
     return (
         <>
             <h3 className="text-lg font-semibold mb-4">Friend Requests</h3>
@@ -50,7 +51,7 @@ export default function FriendRequests({ receivedRequests, onUpdateReceivedReque
                             </Avatar>
                             <span className="font-medium">{sender.name}</span>
                         </div>
-                        {loading ? <LoadingSpinner /> : newFriend == id ? <>
+                        {requestMutation.isPending && requestMutation.variables?.requestId === id ? <LoadingSpinner /> : newFriend == id ? <>
                             <Button size="sm" variant="outline" className="text-gray-800 bg-green-600 hover:bg-green-700">
                                 Friends
                             </Button>

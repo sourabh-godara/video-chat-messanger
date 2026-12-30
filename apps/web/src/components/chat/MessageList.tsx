@@ -1,7 +1,5 @@
-"use client";
-import React from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ChatType } from "@/types";
+import type { ChatType } from "@/types";
 
 interface MessageListProps {
   userId: string;
@@ -17,11 +15,10 @@ export default function MessageList({ userId, messages }: MessageListProps) {
             className={`flex ${message.senderId === userId ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`rounded-lg px-4 py-2 max-w-[70%] ${
-                message.senderId === userId
+              className={`rounded-lg px-4 py-2 max-w-[70%] ${message.senderId === userId
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted"
-              }`}
+                }`}
             >
               {message.content}
             </div>

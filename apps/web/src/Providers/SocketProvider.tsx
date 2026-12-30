@@ -1,6 +1,3 @@
-"use client";
-
-import { useSession } from "next-auth/react";
 import { v4 as uuidv4 } from "uuid";
 import React, {
   useCallback,
@@ -10,11 +7,12 @@ import React, {
   createContext,
 } from "react";
 import { io, Socket } from "socket.io-client";
-import { ChatType } from "@/types";
+import { useAuthStore } from "@/store/authStore";
+import type { ChatType } from "@repo/types";
 
 type ChatMessage = ChatType["messages"][0];
 const SOCKET_URL =
-  process.env.NEXT_PUBLIC_SOCKET_SERVER || "http://localhost:8530";
+  import.meta.env.VITE_SOCKET_SERVER || "http://localhost:8530";
 
 interface SocketProviderProps {
   children: React.ReactNode;
@@ -37,10 +35,11 @@ export const useSocket = () => {
     throw new Error("useSocket must be used within a SocketProvider");
   }
   return context;
-};
+}; 
 
 export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
-  const { data: session, status } = useSession();
+  //const { data: session, status } = useSession();
+  const { accessToken, isAuthenticated, user } = useAuthStore((state) => state);
   const [socket, setSocket] = useState<Socket | undefined>();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageQueue, setMessageQueue] = useState<
@@ -48,14 +47,14 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   >({}); // Queue per roomId with full messages
   const [joinedRooms, setJoinedRooms] = useState<Set<string>>(new Set());
   useEffect(() => {
-    if (status !== "authenticated" || !session?.accessToken) {
+    if (!isAuthenticated || !accessToken) {
       return;
     }
 
     const newSocket = io(SOCKET_URL, {
       autoConnect: true,
       auth: {
-        token: session?.accessToken ?? null,
+        token: accessToken,
       },
     });
 
@@ -104,7 +103,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
       newSocket.disconnect();
       setSocket(undefined);
     };
-  }, [status, session]);
+  }, [isAuthenticated, accessToken]);
 
   const joinRoom = useCallback(
     (roomId: string) => {
@@ -121,7 +120,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   const sendMessage = useCallback(
     (messageContent: string, roomId: string) => {
       const trimmedMessage = messageContent.trim();
-      if (!trimmedMessage || !socket || !session?.user?.id) {
+      if (!trimmedMessage || !socket || !user?.id) {
         console.error(
           "Cannot send message: not authenticated, socket not connected, or message is empty."
         );
@@ -130,7 +129,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
       const newMessage: ChatMessage = {
         id: uuidv4(),
-        senderId: session.user.id,
+        senderId: user.id,
         roomId: roomId,
         content: trimmedMessage,
         createdAt: new Date(),
@@ -151,7 +150,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
       socket.emit("send_message", newMessage);
     },
-    [socket, session, joinedRooms, joinRoom]
+    [socket, user, joinedRooms, joinRoom]
   );
 
   return (

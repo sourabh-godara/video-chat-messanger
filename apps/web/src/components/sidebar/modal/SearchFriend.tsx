@@ -1,26 +1,28 @@
-'use client'
-import React, { useCallback, useEffect, useState } from 'react'
-import searchUser from '@/actions/search-action';
-import { FriendRequestsType, User } from '@/types';
+import { useCallback, useEffect, useState } from 'react'
 import SearchResultCard from './SearchResults';
 import LoadingSpinner from '@/components/ui/loading-spinner';
+import { api } from '@/api/client'
 
 interface props {
     searchQuery: string,
-    friendRequests: FriendRequestsType
+    friendRequests: any
 }
 export default function SearchFriend({ friendRequests, searchQuery }: props) {
-    const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+    const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
     const [error, setError] = useState<string | undefined>()
     const [loading, setLoading] = useState(false);
 
     const handleSearch = useCallback(async () => {
         try {
             setLoading(true);
-            const users = await searchUser(searchQuery);
-            setFilteredUsers(users);
-        } catch (error) {
-            setError(error instanceof Error ? error.message : 'Something went wrong.');
+            const { data } = await api.get(`/users/search?q=${encodeURIComponent(searchQuery)}`);
+            if (data.success) {
+                setFilteredUsers(data.data);
+            } else {
+                throw new Error(data.error || 'Failed to search users');
+            }
+        } catch (error: any) {
+            setError(error.response?.data?.error || error.message || 'Something went wrong.');
         } finally {
             setLoading(false);
         }

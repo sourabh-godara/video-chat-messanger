@@ -1,5 +1,4 @@
-'use client'
-import React, { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Search, UserPlus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -7,33 +6,25 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import FriendRequests from './FriendRequests'
 import SearchFriend from './SearchFriend'
-import { fetchFriendRequests } from '@/actions/friend-action'
-import { FriendRequestsType, ReceivedFriendRequests } from '@/types'
 import { DialogTitle } from '@radix-ui/react-dialog'
+import { api } from '@/api/client'
+import { useQuery } from '@tanstack/react-query'
 
 export default function AddFriendModal() {
     const [isAddFriendModalOpen, setIsAddFriendModalOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState<string>('')
-    const [error, setError] = useState<string | undefined>()
-    const [friendRequests, setFriendRequests] = useState<FriendRequestsType>({ receivedRequests: [], sentRequests: [] })
 
-    const handleUpdateReceivedRequests = (updatedRequests: ReceivedFriendRequests[]) => {
-        setFriendRequests({
-            ...friendRequests,
-            receivedRequests: updatedRequests,
-        });
-    };
-    useEffect(() => {
-        const fetchRequests = async () => {
-            try {
-                const res = await fetchFriendRequests()
-                setFriendRequests(res)
-            } catch (error) {
-                setError(error instanceof Error ? error.message : 'Something went wrong.');
+    const { data: friendRequests, isLoading, error } = useQuery({
+        queryKey: ['friendRequests'],
+        queryFn: async () => {
+            const { data } = await api.get('/friends/requests');
+            if (!data.success) {
+                throw new Error(data.error || 'Failed to fetch friend requests');
             }
-        }
-        fetchRequests()
-    }, [])
+            return data.data;
+        },
+        enabled: isAddFriendModalOpen,
+    });
     return (
         <Dialog open={isAddFriendModalOpen} onOpenChange={setIsAddFriendModalOpen}>
             <DialogTrigger asChild>
@@ -70,7 +61,11 @@ export default function AddFriendModal() {
                 </div>
 
                 {error ? (
-                    <p className="text-red-600">{error}</p>
+                    <p className="text-red-600">{error.message}</p>
+                ) : isLoading ? (
+                    <div className="flex justify-center items-center h-32">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                    </div>
                 ) : (
                     <ScrollArea className='h-64 flex-grow px-2 pb-3'>
                         {searchQuery ? (
@@ -80,8 +75,7 @@ export default function AddFriendModal() {
                             />
                         ) : (
                             <FriendRequests
-                                onUpdateReceivedRequests={handleUpdateReceivedRequests}
-                                receivedRequests={friendRequests.receivedRequests}
+                                receivedRequests={friendRequests?.receivedRequests || []}
                             />
                         )}
                     </ScrollArea>

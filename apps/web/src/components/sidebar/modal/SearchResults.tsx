@@ -1,36 +1,43 @@
-import { sendRequest } from '@/actions/friend-action';
-import React, { useState } from 'react'
-import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { UserCheck, UserPlus } from 'lucide-react';
-import { FriendRequestsType, User } from '@/types';
+import { toast } from "sonner"
 import LoadingSpinner from '@/components/ui/loading-spinner';
+import { api } from '@/api/client'
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface Props {
-    users: User[]
-    friendRequests: FriendRequestsType
+    users: any[]
+    friendRequests: any
 }
 export default function SearchResultCard({ users, friendRequests }: Props) {
-    const [sentFriendRequests, setSentFriendRequests] = useState(new Set(friendRequests.sentRequests.map(req => req.receiverId)));
-    const [receivedFriendRequests] = useState(new Set(friendRequests.receivedRequests.map(req => req.senderId)));
-    const [loadingUser, setLoadingUser] = useState<string>()
-    const { toast } = useToast()
-    const handleSendRequest = async (userId: string, email: string) => {
-        const updatedSentRequests = new Set([...Array.from(sentFriendRequests), userId]);
-        try {
-            setLoadingUser(email);
-            await sendRequest(email);
-            setSentFriendRequests(updatedSentRequests);
-        } catch (error) {
-            toast({
-                variant: "destructive",
-                title: "Uh oh! Something went wrong.",
-                description: error instanceof Error ? error.message : 'Something went wrong.',
-            })
-        } finally {
-            setLoadingUser('');
+    const [sentFriendRequests, setSentFriendRequests] = useState(new Set(friendRequests?.sentRequests?.map((req: any) => req.receiverId) || []));
+    const [receivedFriendRequests] = useState(new Set(friendRequests?.receivedRequests?.map((req: any) => req.senderId) || []));
+    const queryClient = useQueryClient();
+
+    const sendRequestMutation = useMutation({
+        mutationFn: async ({ userId, email }: { userId: string, email: string }) => {
+            const { data } = await api.post('/friends/requests', { receiverId: userId });
+            if (!data.success) {
+                throw new Error(data.error || 'Failed to send request');
+            }
+            return { userId, email };
+        },
+        onSuccess: ({ userId }) => {
+            setSentFriendRequests(prev => new Set([...Array.from(prev), userId]));
+            queryClient.invalidateQueries({ queryKey: ['friendRequests'] });
+            toast.success("Friend request sent!");
+        },
+        onError: (error: any) => {
+            toast("Uh oh! Something went wrong.", {
+                description: error.response?.data?.error || error.message || 'Something went wrong.',
+            });
         }
+    });
+
+    const handleSendRequest = (userId: string, email: string) => {
+        sendRequestMutation.mutate({ userId, email });
     };
     return (
         <ul className="space-y-3">
@@ -67,7 +74,7 @@ export default function SearchResultCard({ users, friendRequests }: Props) {
                             className="text-gray-600 hover:bg-gray-200"
                             onClick={() => handleSendRequest(user.id, user.email || '')}
                         >
-                            {loadingUser == user.email ? <LoadingSpinner /> : <><UserPlus className="h-4 w-4 mr-1" />Add</>}
+                            {sendRequestMutation.isPending && sendRequestMutation.variables?.email === user.email ? <LoadingSpinner /> : <><UserPlus className="h-4 w-4 mr-1" />Add</>}
                         </Button>
                     )}
                 </li>

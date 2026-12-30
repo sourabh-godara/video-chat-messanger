@@ -1,8 +1,7 @@
-"use client";
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useSocket } from "@/Providers/SocketProvider";
+
 import { Input } from "@/components/ui/input";
 
 interface ChatProps {
@@ -43,9 +42,6 @@ export function ChatInput({
             <span className="sr-only">Send</span>
           </Button>
         </form>
-        {!isJoined && (
-          <p className="text-sm text-gray-500 mt-2">Connecting to chat...</p>
-        )}
       </footer>
     </>
   );

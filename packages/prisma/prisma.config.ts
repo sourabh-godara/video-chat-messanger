@@ -7,6 +7,8 @@ export default defineConfig({
     path: "./migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    url: process.env.DATABASE_URL || "postgresql://dummy:dummy@localhost:5432/dummy"
   },
 });
+
+console.log(process.env.DATABASE_URL)

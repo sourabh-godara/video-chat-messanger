@@ -1,22 +1,42 @@
-import React, { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchFriends } from "@/actions/friend-action";
 import UserItem from "../ui/user-item";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/api/client";
 
-export default async function ChatList() {
-  const friends = await fetchFriends();
+export default function ChatList() {
+  const { data: friends, isLoading, error } = useQuery({
+    queryKey: ['friends'],
+    queryFn: async () => {
+      const { data } = await api.get('/friends');
+      if (!data.success) {
+        throw new Error(data.error || 'Failed to fetch friends');
+      }
+      return data.data;
+    }
+  });
+
+  if (isLoading) {
+    return <LoadingSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 text-center text-sm text-red-500">
+        Could not load friends
+      </div>
+    );
+  }
+
   return (
     <>
-      <Suspense fallback={<LoadingSkeleton />}>
-        {friends?.map((friend) => (
-          <UserItem key={friend.id} friend={friend} />
-        ))}
-        {friends.length === 0 && (
-          <div className="text-sm text-center text-gray-600">
-            No Friends {`:(`}
-          </div>
-        )}
-      </Suspense>
+      {friends?.map((friend: any) => (
+        <UserItem key={friend.id} friend={friend} />
+      ))}
+      {(!friends || friends.length === 0) && (
+        <div className="p-4 text-sm text-center text-gray-600">
+          No Friends {`:(`}
+        </div>
+      )}
     </>
   );
 }

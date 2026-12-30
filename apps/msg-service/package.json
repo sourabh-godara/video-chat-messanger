@@ -1,0 +1,29 @@
+{
+  "name": "@repo/msg-service",
+  "version": "0.1.0",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch --env-file=.env.local src/index.ts",
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/index.js --packages=external --alias:@repo/prisma=../../packages/prisma/src/index.ts --alias:@repo/types=../../packages/types/src/index.ts --define:import.meta.url=import_meta_url --banner:js='const import_meta_url=require(\"node:url\").pathToFileURL(__filename).href;'",
+    "start": "node ./dist/index.js",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@repo/types": "*",
+    "@repo/prisma": "*",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "express": "^4.21.1",
+    "tsx": "^4.21.0",
+    "ioredis": "^5.8.0",
+    "jsonwebtoken": "^9.0.2",
+    "kafkajs": "^2.2.4",
+    "redis": "^4.7.0",
+    "socket.io": "^4.8.0"
+  }
+}

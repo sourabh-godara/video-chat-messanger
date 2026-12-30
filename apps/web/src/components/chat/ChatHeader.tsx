@@ -1,8 +1,7 @@
-import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { ChatType } from '@/types'
 import { IoIosArrowBack } from "react-icons/io";
-import Link from 'next/link'
+import { Link } from 'react-router-dom';
+import type { ChatType } from '@/types';
 
 interface ChatHeaderProps {
     user: ChatType['user']
@@ -13,7 +12,7 @@ export default function ChatHeader({ user }: ChatHeaderProps) {
         <header className="sticky top-0 z-50 border-b border-border bg-background p-4 flex items-center justify-between">
             <div className="flex items-center space-x-4">
                 <div className='flex items-center justify-center gap-2'>
-                    <Link href={'/'} className='block md:hidden'>
+                    <Link to={'/'} className='block md:hidden'>
                         <IoIosArrowBack size={26} />
                     </Link>
 

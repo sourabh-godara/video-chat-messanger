@@ -1,6 +1,6 @@
-export * from "../generated/client";
+export * from "../generated/client.js";
 
-import { PrismaClient } from "../generated/client";
+import { PrismaClient } from "../generated/client.js";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -20,16 +20,14 @@ declare global {
 
 let prisma: PrismaClient;
 
-if (typeof window === "undefined") {
-  if (process.env.NODE_ENV === "production") {
-    prisma = new PrismaClient({ adapter });
-  } else {
-    if (!global.prisma) {
-      global.prisma = new PrismaClient({ adapter });
-    }
-
-    prisma = global.prisma;
+if (process.env.NODE_ENV === "production") {
+  prisma = new PrismaClient({ adapter });
+} else {
+  if (!global.prisma) {
+    global.prisma = new PrismaClient({ adapter });
   }
+
+  prisma = global.prisma;
 }
-//@ts-ignore
+
 export default prisma;
