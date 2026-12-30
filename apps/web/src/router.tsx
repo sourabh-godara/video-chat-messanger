@@ -8,28 +8,38 @@ import AppLayout from "./components/AppLayout";
 import HomePage from "./pages/HomePage";
 import { SocketProvider } from "./providers/SocketProvider";
 import ChatPage from "./pages/ChatPage";
+import { RouteErrorBoundary } from "./components/ErrorBoundary";
 
 export const router = createBrowserRouter([
-    { path: "/auth/signin", element: <SignInPage /> },
-    { path: "/auth/signup", element: <SignUpPage /> },
-    { path: "/auth/forgot-password", element: <ForgotPasswordPage /> },
-    { path: "/auth/reset-password", element: <ResetPasswordPage /> },
-
     {
-        element: <ProtectedRoute />,
+        errorElement: <RouteErrorBoundary />,
         children: [
+            { path: "/auth/signin", element: <SignInPage /> },
+            { path: "/auth/signup", element: <SignUpPage /> },
+            { path: "/auth/forgot-password", element: <ForgotPasswordPage /> },
+            { path: "/auth/reset-password", element: <ResetPasswordPage /> },
+
             {
-                element: <AppLayout />,
+                element: <ProtectedRoute />,
                 children: [
-                    { path: "/", element: <HomePage /> },
-                    { path: "/c/:friendId", element: <SocketProvider><ChatPage /></SocketProvider> },
+                    {
+                        element: <AppLayout />,
+                        children: [
+                            {
+                                errorElement: <RouteErrorBoundary fullScreen={false} />,
+                                children: [
+                                    { path: "/", element: <HomePage /> },
+                                    { path: "/c/:friendId", element: <SocketProvider><ChatPage /></SocketProvider> },
+                                ],
+                            },
+                        ],
+                    },
                 ],
             },
+
+            { path: "*", element: <Navigate to="/" replace /> },
         ],
     },
-
-
-    { path: "*", element: <Navigate to="/" replace /> },
 ]);
 
 export function AppRouter() {

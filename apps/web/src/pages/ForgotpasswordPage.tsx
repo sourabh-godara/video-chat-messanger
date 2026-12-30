@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api/client";
+import { getErrorMessage } from "@/lib/getErrorMessage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,8 +21,7 @@ export default function ForgotPasswordPage() {
             await api.post("/auth/forgot-password", { email });
             setStatus("sent");
         } catch (err: unknown) {
-            const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-            setError(msg || "Something went wrong. Try again.");
+            setError(getErrorMessage(err, "Something went wrong. Try again."));
             setStatus("idle");
         }
     };

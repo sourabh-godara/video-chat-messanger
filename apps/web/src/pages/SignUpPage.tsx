@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "@/api/client";
+import { getErrorMessage } from "@/lib/getErrorMessage";
 import { useAuthStore } from "@/store/authStore";
 import type { AuthUser } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -51,8 +52,7 @@ export default function SignUpPage() {
             setAuth(res.data.user, res.data.accessToken);
             navigate("/", { replace: true });
         } catch (err: unknown) {
-            const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-            setErrors({ general: msg || "Something went wrong. Try again." });
+            setErrors({ general: getErrorMessage(err, "Something went wrong. Try again.") });
         } finally {
             setLoading(false);
         }

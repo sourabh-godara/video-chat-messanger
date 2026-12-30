@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "@/api/client";
+import { getErrorMessage } from "@/lib/getErrorMessage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,8 +47,7 @@ export default function ResetPasswordPage() {
             setStatus("done");
             setTimeout(() => navigate("/auth/signin", { replace: true }), 2000);
         } catch (err: unknown) {
-            const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-            setErrors({ general: msg || "Reset link is invalid or expired." });
+            setErrors({ general: getErrorMessage(err, "Reset link is invalid or expired.") });
             setStatus("idle");
         }
     };

@@ -2,7 +2,7 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/store/authStore";
 import type { AuthUser } from "@/types";
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? "/api";
+const BASE_URL = import.meta.env.USER_API_URL ?? "/api";
 
 export const api = axios.create({
     baseURL: BASE_URL,

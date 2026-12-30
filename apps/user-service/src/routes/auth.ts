@@ -19,7 +19,9 @@ import { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema 
 const router = Router();
 
 const CLIENT_URL = process.env.CLIENT_URL ?? "http://localhost:3000";
-const SERVER_URL = process.env.SERVER_URL ?? "http://localhost:8531";
+const USER_API_URL = (process.env.USER_API_URL ?? "http://localhost:8531")
+    .replace(/\/api\/?$/, "")
+    .replace(/\/$/, "");
 const BCRYPT_ROUNDS = 12;
 
 
@@ -37,7 +39,7 @@ passport.use(
             clientID: process.env.GOOGLE_CLIENT_ID!,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
             // Must match exactly what's registered in Google Console
-            callbackURL: `${SERVER_URL}/api/auth/google/callback`,
+            callbackURL: `${USER_API_URL}/api/auth/google/callback`,
         },
         async (_accessToken, _refreshToken, profile: Profile, done) => {
             try {
