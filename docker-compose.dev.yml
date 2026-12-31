@@ -43,7 +43,7 @@ services:
       - web_node_modules:/app/node_modules
     ports:
       - "5173:5173"
-    command: sh -c "npm install && npx turbo run dev --filter=@repo/web-vite"
+    command: sh -c "npm install && npx turbo run dev --filter=@repo/web"
 
   postgres:
     image: postgres:16-alpine

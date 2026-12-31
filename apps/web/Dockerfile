@@ -6,7 +6,7 @@ RUN npm install -g turbo@2
 
 COPY . .
 
-RUN turbo prune --scope=@repo/web-vite --docker
+RUN turbo prune --scope=@repo/web --docker
 
 # ─── Installer ───────────────────────────────────
 FROM node:20-alpine AS installer
@@ -23,7 +23,7 @@ WORKDIR /app
 ARG VITE_SOCKET_SERVER=/
 ENV VITE_SOCKET_SERVER=$VITE_SOCKET_SERVER
 
-RUN npx turbo run build --filter=@repo/web-vite
+RUN npx turbo run build --filter=@repo/web
 
 # ─── Production ──────────────────────────────────
 FROM nginx:1.25-alpine
