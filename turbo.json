@@ -3,50 +3,95 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "dependsOn": ["^build", "^db:generate"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "dependsOn": [
+        "^build",
+        "^db:generate"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ],
+      "outputs": [
+        "dist/**"
+      ],
       "env": [
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
         "NODE_ENV",
-        "NEXTAUTH_SECRET",
-        "NEXTAUTH_URL",
-        "DATABASE_URL"
+        "DATABASE_URL",
+        "REDIS_URL",
+        "USER_API_URL"
       ]
     },
-    "server#build": {
-      "env": ["REDIS_URL"]
-    },
-    "web#build": {
+    "@repo/msg-service#build": {
+      "dependsOn": [
+        "^build",
+        "^db:generate"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ],
+      "outputs": [
+        "dist/**"
+      ],
       "env": [
-        "GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET",
+        "REDIS_URL",
+        "DATABASE_URL",
+        "JWT_ACCESS_SECRET"
+      ]
+    },
+    "@repo/web#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ],
+      "outputs": [
+        "dist/**"
+      ],
+      "env": [
         "NODE_ENV",
-        "NEXTAUTH_SECRET",
-        "NEXTAUTH_URL"
+        "USER_API_URL",
+        "VITE_SOCKET_SERVER",
+        "VITE_AUTH_URL"
       ]
     },
     "@repo/prisma#build": {
-      "env": ["DATABASE_URL"]
+      "dependsOn": [
+        "^build",
+        "db:generate"
+      ],
+      "outputs": [
+        "dist/**",
+        "generated/**"
+      ],
+      "env": [
+        "DATABASE_URL"
+      ]
     },
     "db:generate": {
       "cache": false
     },
-    
     "db:migrate": {
-    "cache": false,
-    "persistent": true
-  },
+      "cache": false,
+      "persistent": true
+    },
     "db:push": {
       "cache": false
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": [
+        "^lint"
+      ]
     },
     "dev": {
       "cache": false,
-      "dependsOn": ["^db:generate"],
+      "dependsOn": [
+        "^db:generate"
+      ],
       "persistent": true
     }
   }
